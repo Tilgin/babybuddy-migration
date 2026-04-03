@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from src.abt_parser import parse_abt
+from src.csv_parser import is_csv_zip, parse_csv_zip
 from src.importer import import_all
 from src.mapper import map_all
 
@@ -34,9 +35,12 @@ def run(file_path: str, dry_run: bool = False) -> dict:
         logger.error("File not found: %s", file_path)
         sys.exit(1)
 
-    # Step 1: Parse
+    # Step 1: Parse (auto-detect format)
     logger.info("Parsing %s ...", backup_path.name)
-    parsed = parse_abt(backup_path)
+    if backup_path.suffix == ".zip" and is_csv_zip(backup_path):
+        parsed = parse_csv_zip(backup_path)
+    else:
+        parsed = parse_abt(backup_path)
     logger.info("Baby: %s (birthday: %s)", parsed.baby_name, parsed.birthday)
 
     # Step 2: Map to BabyBuddy payloads
